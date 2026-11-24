@@ -18,13 +18,17 @@
 │   └── dev-down.ps1        # 로컬 Docker 환경 정리 스크립트
 ├── docs/
 │   ├── planning/           # 고도화 프로젝트 기획서 및 명세서 (v0.2)
-│   └── antigravity/        # Antigravity 에이전트 문서 및 체크리스트
+│   ├── issues/             # 이슈 및 재현 기록
+│   └── engineering/        # 프로젝트 현황·설계·완료 기준
+├── .agents/                # 에이전트 세부 규칙과 스킬
 ├── docker-compose.yml      # 통합 로컬 개발 오케스트레이션
 ├── .env.example            # 루트 환경변수 템플릿
 └── AGENTS.md               # 에이전트 운영 계약 및 행동 규칙
 ```
 
 ---
+
+팀 기획, 이슈, 공통 기술 문서는 [문서 안내](docs/README.md)에서 찾을 수 있습니다. 에이전트는 [AGENTS.md](AGENTS.md)에서 시작합니다. 문서 배치와 작성 기준은 [개발 및 문서 컨벤션](README-RULES.md)을 참고하세요.
 
 ## 2. 로컬 빠른 시작 (Quick Start)
 

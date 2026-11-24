@@ -1,8 +1,3 @@
----
-trigger: model_decision
-description: "Use for API endpoint changes, database schema or SQL migrations, shared data contracts, background jobs, or event payload compatibility."
----
-
 # API·DB·데이터 계약 호환성 규칙
 
 ## 1. 목적 및 적용 범위

@@ -19,7 +19,7 @@ description: "Implements a scoped software change from user requirements, inspec
 
 ### Step 2 — 현 상태 조사
 
-- `AGENTS.md`, `docs/PROJECT_CONTEXT.md`, 관련 Rules/코드/테스트/설정을 확인한다.
+- `AGENTS.md`, `docs/engineering/PROJECT_CONTEXT.md`, 관련 Rules/코드/테스트/설정을 확인한다.
 - 기존 패턴·엔트리포인트·테스트 명령·잠재적 영향 범위를 파악한다.
 - 프로젝트에 없는 기술·명령·테이블·API를 가정하지 않는다.
 
@@ -62,6 +62,6 @@ Git:
 
 ## 3. 종료 게이트
 
-- 완료 판정은 `docs/DEFINITION_OF_DONE.md`를 따른다.
+- 완료 판정은 `docs/engineering/DEFINITION_OF_DONE.md`를 따른다.
 - 명시적 요청이 없는 커밋/푸시/배포는 수행하지 않는다.
 - 도구 오류·테스트 실패·불확실성을 숨기지 않는다.

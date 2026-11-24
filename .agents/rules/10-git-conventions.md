@@ -1,8 +1,3 @@
----
-trigger: always_on
-description: "Git branch naming, Conventional Commits headers and messages, commit hygiene, PR workflow and prohibited Git operations."
----
-
 # Git 및 커밋 컨벤션
 
 ## 1. 목적 및 적용 범위

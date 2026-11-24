@@ -1,8 +1,3 @@
----
-trigger: always_on
-description: "Security constraints for credentials, personal data, authentication, external calls, database operations and irreversible actions."
----
-
 # 보안 및 데이터 보호 규칙
 
 ## 1. 목적 및 적용 범위
