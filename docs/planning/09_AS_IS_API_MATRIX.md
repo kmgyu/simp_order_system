@@ -1,5 +1,7 @@
 # As-Is FE ↔ BE API 대조표 (v0.2)
 
+2026-11-25 개인 프로젝트 전환. 현재 목표와 우선순위는 [마일스톤](MILESTONES.md)과 [개인 로드맵](06_TEAM_ROADMAP.md)을 따른다. 아래 내용은 기존 SaaS 팀 기획의 참고 자료이며 모집·파일럿·팀 승인과 일정은 당시 제안이다.
+
 **코드 독해 기준 / 실호출 검증 전**. FE `front-end/src/services/api.js`와 BE `app/routes/*.py`, FE `README.md`를 대조. 이후 실제 OpenAPI 정본을 생성하기 전 출발점이다.
 
 | 업무 | FE 현재 호출 | BE 실제 라우트(정적 확인) | 갭/우선 조치 |

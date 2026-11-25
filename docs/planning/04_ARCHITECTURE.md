@@ -1,5 +1,7 @@
 # 아키텍처: 현행 Flask를 도메인 중심으로 정비 (v0.2)
 
+2026-11-25 개인 프로젝트 전환. 현재 목표와 우선순위는 [마일스톤](MILESTONES.md)과 [개인 로드맵](06_TEAM_ROADMAP.md)을 따른다. 아래 내용은 기존 SaaS 팀 기획의 참고 자료이며 모집·파일럿·팀 승인과 일정은 당시 제안이다.
+
 ## 1. 원칙 / AS-IS
 - 현재 BE는 `app/routes/`의 메뉴·주문·캐셔·주방·서빙 Blueprint에서 SQLAlchemy 모델을 직접 조작한다. `app/models/__init__.py`에 7개 모델이 정의되어 있다.
 - FE에는 Vue SPA, Pinia mock, `api.js` HTTP 모듈이 공존한다.

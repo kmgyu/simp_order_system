@@ -1,5 +1,7 @@
 # 문서 작성·CI/CD·AI 사용 규칙 — Flask/Vue 기준 v0.2
 
+2026-11-25 개인 프로젝트 전환. 현재 목표와 우선순위는 [마일스톤](MILESTONES.md)과 [개인 로드맵](06_TEAM_ROADMAP.md)을 따른다. 아래 내용은 기존 SaaS 팀 기획의 참고 자료이며 모집·파일럿·팀 승인과 일정은 당시 제안이다.
+
 ## 1. 정본 문서와 경로
 - 요구사항: `docs/product/PRD.md`, user story/acceptance criteria.
 - 현행 API 계약: `09_AS_IS_API_MATRIX.md`; 이후 정본은 `docs/api/openapi.yaml`(생성/검증 대상).

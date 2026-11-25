@@ -1,4 +1,8 @@
-# Capybara QR Order — 주문·매장 운영 SaaS 고도화 스타터 킷
+# Capybara QR Order — 개인 프로젝트 기획 안내
+
+2026-11-25 개인 프로젝트로 전환했다. 현재 목표는 트랜잭션 화이트박스 검증이며 [마일스톤](MILESTONES.md)을 따른다. 아래 기존 팀·SaaS 기획은 참고 자료로 보존한다.
+
+
 
 **계획서 v0.2 · 2026-10-14 · Status: 제안(팀 합의 전)**
 
@@ -15,15 +19,15 @@ v0.1은 프론트엔드 저장소만 검토했으나 v0.2는 **Flask 백엔드 �
 
 | 파일 | 내용 |
 |---|---|
-| `PROJECT_PLAN_v0.2.md` | 팀 모집 전에 공유할 요약 계획서와 결정 포인트 |
+| `PROJECT_PLAN_v0.2.md` | 개인 프로젝트 요약과 문서 연결 |
 | `01_PROJECT_CHARTER.md` | 제품 방향, 사용자, MVP, KPI, 비범위 |
 | `02_REPO_AUDIT.md` | **두 저장소 코드 진단**, 구체적인 P0 기술 리스크와 재현 가설 |
 | `03_PRODUCT_BACKLOG.md` | 기능 + 기술부채 백로그, 수용 기준, 우선순위 |
 | `04_ARCHITECTURE.md` | **Flask 기반** 목표 구조, 트랜잭션 경계, API 및 데이터 흐름 |
 | `05_PAYMENT_ERP.md` | Mock PG→PG sandbox→대사→ERP CSV/API 단계 |
-| `06_TEAM_ROADMAP.md` | **안정화 우선 16주 일정**, 역할, 스프린트, 출시 게이트 |
+| `06_TEAM_ROADMAP.md` | 개인 작업 방식과 실험 진행 순서 |
 | `07_DOCS_AUTOMATION.md` | **Python/Vue** CI, 테스트, 문서화·AI 활용 원칙 |
-| `08_RECRUITMENT.md` | 실제 기존 코드가 있는 팀 모집 공고/킥오프 |
+| `08_RECRUITMENT.md` | 과거 모집·킥오프 제안 |
 | `09_AS_IS_API_MATRIX.md` | **현행 BE–FE 엔드포인트/데이터 계약** 및 드리프트 |
 | `10_DOMAIN_INVARIANTS_TESTS.md` | **도메인 불변식, 회귀·동시성·오류주입 테스트** |
 | `11_DB_MIGRATION_PLAN.md` | **기존 7개 모델**에서 단계별 DB 확장·마이그레이션 |

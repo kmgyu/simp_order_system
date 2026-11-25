@@ -1,6 +1,6 @@
 # Capybara QR Order — 통합 주문·매장 운영 SaaS
 
-교내 행사 학생 포차용 QR 주문 시스템(Vue 3 FE + Flask 3 BE)을 소상공인용 매장 운영 SaaS로 고도화하는 프로젝트입니다.
+기존 QR 주문 시스템(Vue 3 FE + Flask 3 BE)을 활용해 주문·재고·취소의 트랜잭션 제어를 화이트박스로 검증하는 개인 프로젝트입니다. [현재 목표와 마일스톤](docs/planning/MILESTONES.md), [관측 계획](docs/engineering/TRANSACTION_OBSERVABILITY.md)에 따라 진행합니다.
 
 ---
 
