@@ -28,7 +28,7 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 
 | 단계 | 현재 상태 | 확인한 근거 | 완료까지 남은 사항 |
 | --- | --- | --- | --- |
-| MS1 | 일부 진행 | Compose·DDL·시드·실행 스크립트, SQLite 픽스처와 재고 테스트 3건 존재 | MySQL 연결·시드 실행, 독립 MySQL 테스트 DB, run_id/request_id 단계 로그와 실험 기록. SQLite 결함 재현은 완료했다. |
+| MS1 | 일부 진행 | Compose·DDL·시드·실행 스크립트, SQLite 픽스처와 재고 테스트 3건 존재 | 독립 MySQL 테스트 DB, run_id/request_id 단계 로그와 실험 기록. MS1.1 기동·시드 검증 및 SQLite 결함 재현은 완료했다. |
 | MS2 | 일부 구현·미검증 | 필수값·테이블·판매 가능 검사, 주문 저장/commit, 이미 취소된 주문 검사 존재 | 수량·재고 정책, 원자적 차감·복원, 중간 오류 rollback, 전체 변경 경로 및 경계값 회귀 검증 |
 | MS3 | 설계만 작성 | 외부 조회와 동시성 실험 계획 존재 | Alloy·Loki·Grafana 실행 구성, 동시성·멱등성·교착 제어와 실제 InnoDB 실험 |
 | MS4 | 일부 구현·미검증 | 주문 상태·Payment 모델, 단가/소계 저장, 고객 API와 SSE 연결 코드 존재 | 상태 전이·결제 이력·이름 스냅샷, 관리 권한, 운영 화면 서버 연동과 E2E 검증 |
@@ -40,7 +40,7 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 
 | ID | 확인 단위 | 상태 | 근거와 다음 조건 |
 | --- | --- | --- | --- |
-| MS1.1 | 로컬 환경 구성 파일 준비 | 파일 준비·실행 미검증 | [Compose](../../docker-compose.yml), [DDL](../../scripts/mysql/01_init.sql), [시드](../../scripts/mysql/02_seed.sql) 존재. backend는 DB_HOST=mysql과 DB_PORT=3307을 사용하지만 mysql 내부 포트는 3306이다. 설정 정합성 수정 및 실제 연결·초기화 검증이 필요하다. |
+| MS1.1 | 로컬 환경 구성과 기동 검증 | 완료 (2026-12-01) | Podman 5.7.1 + Compose 제공자 5.0.0에서 새 볼륨으로 dev-up.ps1 통과. mysql:3306 연결, MySQL 8.0.46/REPEATABLE-READ, InnoDB 7개와 초기 시드 확인. 호스트 API·화면 HTTP 200. [환경 안내](../engineering/LOCAL_ENVIRONMENT.md)와 [검증기](../../scripts/verify-env.ps1)로 재현한다. |
 | MS1.2 | 격리된 테스트 환경 | 일부 진행 | [conftest.py](../../capybara_qr_order/tests/conftest.py)는 SQLite 메모리 DB를 사용한다. 독립 MySQL 테스트 DB와 실행 절차·격리수준 기록은 미확인이다. |
 | MS1.3 | 기존 결함 테스트 작성과 실행 | SQLite 재현 완료·MySQL 미검증 | [재고 테스트](../../capybara_qr_order/tests/test_a01_stock_defect.py) 3건과 픽스처의 Python 문법 검사 통과. 프로젝트 venv에서 2 failed, 1 passed를 확인했다. 주문 후 재고는 기대 3에 실제 5, 취소 후 기대 5에 실제 7이다. 재고 0 테스트는 is_available=False도 함께 설정해 재고 0/판매 가능 조합을 검증하지 않는다. |
 | MS1.4 | 요청별 단계 로그 | 미구현 | 앱·스크립트·Compose 검색에서 run_id/request_id 기반 구조화 계측을 확인하지 못했다. [관측 계획](../engineering/TRANSACTION_OBSERVABILITY.md)은 설계 문서다. |
@@ -69,10 +69,10 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 - PASS — Python compile()로 tests/__init__.py, conftest.py, test_a01_stock_defect.py 3개 문법 검사.
 - 기존 평가 정정 — 전역 Python의 pytest 설치 여부를 기준으로 실행 불가로 판단한 것은 venv 확인 누락이었다. 프로젝트 테스트는 capybara_qr_order/venv/Scripts/python.exe를 기준으로 실행한다.
 - 실행 완료 — capybara_qr_order에서 ./venv/Scripts/python.exe -B -m pytest -p no:cacheprovider -q tests 실행. 2 failed, 1 passed, 11 warnings. 실패 2건은 재고 차감·취소 복원 결함을 재현했고, 판매 불가 메뉴 주문 거절은 통과했다. SQLAlchemy Query.get() 관련 경고가 발생했다.
-- 미실행 — Compose 기동·MySQL 실험. 현재 셸에서 docker 명령을 찾지 못했고, 독립 DB의 실행 증거도 확인하지 못했다.
+- PASS (2026-12-01 갱신) — Podman Compose로 로컬 환경을 기동하고 DB·시드·조회 API·화면을 검증했다. 실제 사용 런타임은 Podman이며, 독립 MySQL 트랜잭션 실험은 남아 있다.
 - 정적 확인 — 저장소 루트 .github/workflows가 없고, 검색 범위에서 migration 실행 파일·관측 서비스·경쟁 실험 구현을 확인하지 못했다.
 
-다음 우선 작업은 MS1.1의 DB 연결 설정 정합성 확인과 MS1.2의 독립 MySQL 테스트 환경 확보다. 이어 MS1.4의 최소 로그 계측을 추가하고 MS1.5에 정상·실패 실험 증거를 남긴다. 이후 MS2의 원자성 구현을 진행한다.
+MS1.1은 완료했다. 다음 우선 작업은 MS1.2의 독립 MySQL 테스트 환경 확보다. 이어 MS1.4의 최소 로그 계측을 추가하고 MS1.5에 정상·실패 실험 증거를 남긴다. 이후 MS2의 원자성 구현을 진행한다.
 
 ## 선택 확장
 

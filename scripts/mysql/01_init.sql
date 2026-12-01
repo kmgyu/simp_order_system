@@ -3,8 +3,6 @@
 -- 기준: app/models/__init__.py 의 7개 SQLAlchemy 모델
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS capybara_order CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE capybara_order;
 
 -- 1. 카테고리 테이블
 CREATE TABLE IF NOT EXISTS categories (

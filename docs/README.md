@@ -14,3 +14,5 @@
 새 문서를 작성하거나 이동할 때는 [개발 및 문서 컨벤션](../README-RULES.md)을 따른다.
 
 트랜잭션 단계 로그와 외부 조회 도구의 구성은 [화이트박스 관측 계획](engineering/TRANSACTION_OBSERVABILITY.md)을 따른다.
+
+Podman 실행·환경 변수·MS1.1 검증 절차는 [로컬 환경 안내](engineering/LOCAL_ENVIRONMENT.md)에 있다.

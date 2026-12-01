@@ -115,3 +115,16 @@ Python 테스트는 프로젝트 venv인 `capybara_qr_order/venv/Scripts/python.
 저장소의 `capybara_qr_order/`에서 `./venv/Scripts/python.exe -B -m pytest -p no:cacheprovider -q tests`를 실행했다. 결과는 2 failed, 1 passed, 11 warnings다. 재고 차감과 취소 복원 결함을 재현했으며 판매 불가 메뉴 거절은 통과했다. SQLAlchemy Query.get() 관련 경고가 있다.
 
 현재 conftest.py는 SQLite 메모리 DB를 사용해 외부 MySQL 연결 없이 실행된다. MySQL/InnoDB의 락·격리수준·동시성 검증은 독립 MySQL 테스트 DB에서 별도로 수행해야 한다.
+
+## 11. MS1.1 Podman 실행 검증 (2026-12-01)
+
+Podman 5.7.1과 podman compose의 외부 제공자 Docker Compose 5.0.0을 사용했다. 로컬 Podman 머신에서 새 Compose 볼륨을 생성하고 ./scripts/dev-up.ps1을 실행했다. 결과는 PASS다.
+
+- MySQL 8.0.46, REPEATABLE-READ, InnoDB 테이블 7개를 확인했다.
+- 초기 카테고리 3개, 테이블 12개, 메뉴 9개, QR 12개의 ID를 조회해 확인했다.
+- http://127.0.0.1:3000/menu/1과 http://127.0.0.1:8080/ 조회가 통과했다.
+- 컨테이너 백엔드는 mysql:3306에 연결한다. 호스트 기본 포트는 MySQL 3307, API 3000, 화면 8080이다.
+- 재검증 명령은 ./scripts/verify-env.ps1이다. DB 변경 없이 스키마·시드·API·화면을 조회한다.
+- 독립 MySQL 테스트 DB, 주문 생성·취소 재현과 화이트박스 단계 로그는 후속 마일스톤에서 수행한다.
+
+환경 변수와 초기화·종료 절차는 [로컬 환경 안내](LOCAL_ENVIRONMENT.md)를 따른다. 검증에 사용한 로컬 컨테이너와 데이터 볼륨은 실행 상태로 두었다.
