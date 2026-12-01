@@ -107,3 +107,11 @@
 - 새로운 기술·명령·경로가 확인되면 이 문서를 함께 갱신한다.
 - 확인하지 않은 정보는 `[작성 필요]` 또는 `미확인`으로 남긴다.
 - 큰 설계 결정은 [ADR 템플릿](ADR_TEMPLATE.md)으로 근거를 남긴다.
+
+## 10. 확인한 테스트 실행 환경 (2026-12-01)
+
+Python 테스트는 프로젝트 venv인 `capybara_qr_order/venv/Scripts/python.exe`를 사용한다. 전역 Python의 pytest 설치 여부로 프로젝트 테스트 실행 가능성을 판단하지 않는다.
+
+저장소의 `capybara_qr_order/`에서 `./venv/Scripts/python.exe -B -m pytest -p no:cacheprovider -q tests`를 실행했다. 결과는 2 failed, 1 passed, 11 warnings다. 재고 차감과 취소 복원 결함을 재현했으며 판매 불가 메뉴 거절은 통과했다. SQLAlchemy Query.get() 관련 경고가 있다.
+
+현재 conftest.py는 SQLite 메모리 DB를 사용해 외부 MySQL 연결 없이 실행된다. MySQL/InnoDB의 락·격리수준·동시성 검증은 독립 MySQL 테스트 DB에서 별도로 수행해야 한다.
