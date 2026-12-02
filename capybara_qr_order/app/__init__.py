@@ -1,11 +1,13 @@
 from flask import Flask
 from app.models import db
 from config import Config
+from app.transaction_logging import init_transaction_logging
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     db.init_app(app)
+    init_transaction_logging(app)
 
     # 블루프린트 임포트
     from app.routes.menu import menu_bp

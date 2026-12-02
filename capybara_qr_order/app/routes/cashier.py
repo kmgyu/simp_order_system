@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify, abort
 from app.models import db, StoreTable, Order, OrderDetail, Menu
+from app.transaction_logging import log_stage
 
 cashier_bp = Blueprint('cashier', __name__, url_prefix='/cashier')
 
@@ -215,11 +216,15 @@ def cancel_order():
     # 주문 존재 여부 확인
     order = Order.query.get(order_id)
     if not order:
+        log_stage('validation_rejected', 'rejected', reason='order_not_found')
         return jsonify({"error": "해당 주문이 존재하지 않습니다."}), 404
 
     # 이미 취소된 주문인지 확인
     if order.order_status == "취소":
+        log_stage('validation_rejected', 'rejected', reason='already_cancelled')
         return jsonify({"message": "이미 취소된 주문입니다."}), 400
+
+    log_stage('validation_completed', 'succeeded', order_id=order.order_id)
 
     # 주문 상세 항목 불러오기
     order_details = OrderDetail.query.filter_by(order_id=order_id).all()
@@ -229,10 +234,15 @@ def cancel_order():
         menu = Menu.query.get(detail.menu_id)
         if menu:
             # 취소된 메뉴의 수량만큼 재고 증가
-            menu.stock_quantity += detail.quantity  
+            log_stage('inventory_change_requested', 'pending', menu_id=menu.menu_id,
+                      quantity=detail.quantity, stock_before=menu.stock_quantity)
+            menu.stock_quantity += detail.quantity
+            log_stage('inventory_change_staged', menu_id=menu.menu_id,
+                      stock_after=menu.stock_quantity, state='uncommitted')
 
     # 주문 상태 변경
     order.order_status = "취소"
+    log_stage('order_cancel_staged', order_id=order.order_id, state='uncommitted')
     db.session.commit()
 
     return jsonify({

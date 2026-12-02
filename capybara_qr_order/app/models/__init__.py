@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
+from app.transaction_logging import ObservedSession
 
-db = SQLAlchemy()
+db = SQLAlchemy(session_options={"class_": ObservedSession})
 
 class Category(db.Model):
     __tablename__ = 'categories'

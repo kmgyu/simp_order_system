@@ -142,3 +142,11 @@ Podman의 capybara-test 프로젝트로 별도 MySQL 8.0.46 컨테이너·네트
 재고 0/판매 가능 조합을 추가하고 요청 후 세션 정리·DB 상태 조회를 보완했다. 재현 테스트는 SQLite·MySQL 각각 3 failed, 1 passed, 10 warnings이며 환경 검사 포함 전체는 각각 3 failed, 6 passed, 10 warnings다. 실패는 미차감, 취소 후 재고 증가, 재고 0 주문 허용 결함을 재현한다.
 
 명령·기대값·실제 DB 상태·관측 범위는 [재현 기록](../issues/stock-defect-reproduction.md)에 있다. MS1.3은 재현 단계 완료이며 MS1.4의 로그와 MS2의 결함 수정이 남아 있다.
+
+## 14. MS1.4 요청별 JSON 로그 (2026-12-02)
+
+주문 제출과 취소에 요청 ID·실험 ID·세션 트랜잭션 시도 ID·순번을 연결하는 JSON stdout 로그를 추가했다. Session.commit/rollback/close의 호출·반환 결과와 SQLAlchemy begin 관측, 미확정 변경·응답 준비·요청 종료를 기록한다. 요청 종료 시 세션을 정리한 뒤 완료 이벤트를 남긴다.
+
+프로젝트 venv에서 SQLite·전용 MySQL 전체는 각각 3 failed, 19 passed, 27 warnings다. 로그 검사 13건은 모두 통과하고 기존 재고 결함 3건은 실패로 남는다. 커밋 실제 반영 전후의 예외와 정리 실패는 unknown으로 기록하며 예외 메시지·본문·개인정보를 구조화 이벤트에서 제외한다.
+
+표준 출력 JSON 이벤트 17개와 서로 다른 시도 ID를 확인했다. [관측 안내](TRANSACTION_OBSERVABILITY.md)의 MS1.4 절에 필드·범위·실행 명령을 기록했다. 통합 실험 기록은 MS1.5, 외부 로그 조회 도구는 MS3에 남아 있다.
