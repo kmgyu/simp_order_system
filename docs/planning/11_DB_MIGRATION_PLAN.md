@@ -1,5 +1,7 @@
 # DB 변경 계획 — 기존 7개 SQLAlchemy 모델 기준 (v0.2)
 
+2026-11-25 개인 프로젝트 전환. 현재 목표와 우선순위는 [마일스톤](MILESTONES.md)과 [개인 로드맵](06_TEAM_ROADMAP.md)을 따른다. 아래 내용은 기존 SaaS 팀 기획의 참고 자료이며 모집·파일럿·팀 승인과 일정은 당시 제안이다.
+
 ## 1. 현재 모델(코드에 정의됨)
 ```
 Category(category_id PK) 1─N Menu(menu_id PK, category_id FK)

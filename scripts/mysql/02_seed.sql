@@ -2,7 +2,6 @@
 -- Capybara QR Order: 로컬 개발 및 테스트용 시드 데이터 (Seed)
 -- ============================================================
 
-USE capybara_order;
 
 -- 1. 매장 테이블 (1 ~ 12번)
 INSERT INTO store_tables (table_id, is_occupied) VALUES

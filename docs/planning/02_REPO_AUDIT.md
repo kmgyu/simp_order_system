@@ -1,5 +1,7 @@
 # As-Is 통합 코드 점검 — FE + Flask BE (v0.2)
 
+2026-11-25 개인 프로젝트 전환. 현재 목표와 우선순위는 [마일스톤](MILESTONES.md)과 [개인 로드맵](06_TEAM_ROADMAP.md)을 따른다. 아래 내용은 기존 SaaS 팀 기획의 참고 자료이며 모집·파일럿·팀 승인과 일정은 당시 제안이다.
+
 - 검토일: 2026-10-14, 브랜치: 두 저장소의 `main`
 - 방법: 공개 소스 파일/README/트리 **정적 분석**; 런타임·DB 스키마 실제 생성·API 왕복·동시성은 검증 전.
 - FE: https://github.com/Capybara-Clinic/mnu_pub_order_system

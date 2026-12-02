@@ -1,5 +1,7 @@
 # 문서 작성·CI/CD·AI 사용 규칙 — Flask/Vue 기준 v0.2
 
+2026-11-25 개인 프로젝트 전환. 현재 목표와 우선순위는 [마일스톤](MILESTONES.md)과 [개인 로드맵](06_TEAM_ROADMAP.md)을 따른다. 아래 내용은 기존 SaaS 팀 기획의 참고 자료이며 모집·파일럿·팀 승인과 일정은 당시 제안이다.
+
 ## 1. 정본 문서와 경로
 - 요구사항: `docs/product/PRD.md`, user story/acceptance criteria.
 - 현행 API 계약: `09_AS_IS_API_MATRIX.md`; 이후 정본은 `docs/api/openapi.yaml`(생성/검증 대상).
@@ -59,7 +61,7 @@ CI config는 두 저장소의 실제 빌드/DB 환경에서 통과시킨 후 Req
 - ADR, 결제·권한 정책은 AI나 CI가 **자동 승인할 수 없다**.
 
 ## 7. AI와 IDE 사용 규칙
-- Antigravity/VS Code 등의 생성 도구는 초안/테스트 아이디어/리팩터링 보조로 사용. PR 작성자는 생성 부분과 사람이 실행한 검증을 구분.
+- Codex 등의 코드 생성 도구는 초안/테스트 아이디어/리팩터링 보조로 사용. PR 작성자는 생성 부분과 사람이 실행한 검증을 구분.
 - 로그인 자격정보·개인정보·결제 응답 원문·운영 .env는 외부 AI에 입력 금지.
 - AI가 제안한 트랜잭션 잠금/DB Migration은 실제 MySQL 환경에서 동시성·롤백 테스트를 거쳐야 병합.
 - AI 코드 리뷰 자동 승인 및 운영 브랜치 직접 배포 권한 제공 금지.

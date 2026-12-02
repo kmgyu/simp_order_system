@@ -1,13 +1,8 @@
----
-trigger: always_on
-description: "Testing requirements, verification evidence, regression checks and quality reporting for all code changes."
----
-
 # 테스트 및 품질 검증 규칙
 
 ## 1. 목적 및 적용 범위
 
-코드 수정 시 실제 검증 가능한 근거를 확보한다. 테스트 프레임워크 및 실행 명령은 `docs/PROJECT_CONTEXT.md`의 확인된 내용을 사용한다.
+코드 수정 시 실제 검증 가능한 근거를 확보한다. 테스트 프레임워크 및 실행 명령은 `docs/engineering/PROJECT_CONTEXT.md`의 확인된 내용을 사용한다.
 
 ## 2. 테스트 작성 원칙
 
@@ -47,4 +42,4 @@ description: "Testing requirements, verification evidence, regression checks and
 
 ## 6. 완료 기준
 
-`docs/DEFINITION_OF_DONE.md`를 따른다. 테스트의 부재나 실행 불가를 이유 없이 묵살할 수 없다.
+`docs/engineering/DEFINITION_OF_DONE.md`를 따른다. 테스트의 부재나 실행 불가를 이유 없이 묵살할 수 없다.

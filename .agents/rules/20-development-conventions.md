@@ -1,13 +1,8 @@
----
-trigger: always_on
-description: "General coding conventions, naming, modular design, error handling, dependency discipline and minimal-change principles."
----
-
 # 개발 컨벤션
 
 ## 1. 목적 및 적용 범위
 
-언어와 프레임워크에 관계없이 유지보수성·가독성·일관성을 높이는 최소 공통 기준을 적용한다. 프로젝트별 기술 스택과 실행 명령은 `docs/PROJECT_CONTEXT.md`에 기록한다.
+언어와 프레임워크에 관계없이 유지보수성·가독성·일관성을 높이는 최소 공통 기준을 적용한다. 프로젝트별 기술 스택과 실행 명령은 `docs/engineering/PROJECT_CONTEXT.md`에 기록한다.
 
 ## 2. 코드 작성 원칙
 

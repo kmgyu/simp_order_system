@@ -1,0 +1,35 @@
+name: capybara-test
+
+services:
+  mysql-test:
+    image: docker.io/library/mysql:8.0
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --default-storage-engine=InnoDB
+      - --transaction-isolation=REPEATABLE-READ
+    environment:
+      # Dedicated local test credentials, independent of the development .env.
+      MYSQL_ROOT_PASSWORD: local-test-root
+      MYSQL_DATABASE: capybara_order_test
+      MYSQL_USER: order_test
+      MYSQL_PASSWORD: local-test-password
+    ports:
+      - "127.0.0.1:13307:3306"
+    volumes:
+      - mysql_test_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" -D \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - test-network
+
+volumes:
+  mysql_test_data:
+
+networks:
+  test-network:

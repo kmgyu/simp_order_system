@@ -1,5 +1,7 @@
 # 결제·대사·ERP 심화 설계 — 기존 Payment 모델에서 출발 (v0.2)
 
+2026-11-25 개인 프로젝트 전환. 현재 목표와 우선순위는 [마일스톤](MILESTONES.md)과 [개인 로드맵](06_TEAM_ROADMAP.md)을 따른다. 아래 내용은 기존 SaaS 팀 기획의 참고 자료이며 모집·파일럿·팀 승인과 일정은 당시 제안이다.
+
 ## 1. 현재 구현과 갭
 **As-Is KNOWN**: BE `Payment` 모델(금액, 상태, 검증 여부, 수단, 시각)이 정의됨. 반면 `app/routes/cashier.py:confirm_order()`에서는 `Order.order_status`만 `결제확인`으로 커밋한다. `app/routes/order.py:submit_order()`는 실제 결제 승인 없이 주문만 생성한다. 따라서 UI의 "결제완료" 문구가 외부 결제 성공을 증명해서는 안 된다.
 

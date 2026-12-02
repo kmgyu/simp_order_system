@@ -1,6 +1,6 @@
 # Capybara QR Order — 통합 주문·매장 운영 SaaS
 
-교내 행사 학생 포차용 QR 주문 시스템(Vue 3 FE + Flask 3 BE)을 소상공인용 매장 운영 SaaS로 고도화하는 프로젝트입니다.
+기존 QR 주문 시스템(Vue 3 FE + Flask 3 BE)을 활용해 주문·재고·취소의 트랜잭션 제어를 화이트박스로 검증하는 개인 프로젝트입니다. [현재 목표와 마일스톤](docs/planning/MILESTONES.md), [관측 계획](docs/engineering/TRANSACTION_OBSERVABILITY.md)에 따라 진행합니다.
 
 ---
 
@@ -18,7 +18,9 @@
 │   └── dev-down.ps1        # 로컬 Docker 환경 정리 스크립트
 ├── docs/
 │   ├── planning/           # 고도화 프로젝트 기획서 및 명세서 (v0.2)
-│   └── antigravity/        # Antigravity 에이전트 문서 및 체크리스트
+│   ├── issues/             # 이슈 및 재현 기록
+│   └── engineering/        # 프로젝트 현황·설계·완료 기준
+├── .agents/                # 에이전트 세부 규칙과 스킬
 ├── docker-compose.yml      # 통합 로컬 개발 오케스트레이션
 ├── .env.example            # 루트 환경변수 템플릿
 └── AGENTS.md               # 에이전트 운영 계약 및 행동 규칙
@@ -26,23 +28,19 @@
 
 ---
 
+팀 기획, 이슈, 공통 기술 문서는 [문서 안내](docs/README.md)에서 찾을 수 있습니다. 에이전트는 [AGENTS.md](AGENTS.md)에서 시작합니다. 문서 배치와 작성 기준은 [개발 및 문서 컨벤션](README-RULES.md)을 참고하세요.
+
 ## 2. 로컬 빠른 시작 (Quick Start)
 
 ### 사전 요구사항
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) 설치 및 실행
 
-### 실행 방법
-```powershell
-# 1. 환경변수 파일 복사 (필요 시 수정)
-cp .env.example .env
+Podman과 Compose 제공자, 실행 중인 Podman 머신이 필요합니다. 구성과 검증 절차는 [로컬 환경 안내](docs/engineering/LOCAL_ENVIRONMENT.md)를 참고하세요.
 
-# 2. Docker Compose 빌드 및 실행
-docker compose up -d --build
-```
-*PowerShell 스크립트 이용 시:*
 ```powershell
-.\scripts\dev-up.ps1
+./scripts/dev-up.ps1
 ```
+
+스크립트는 환경 파일 준비, Compose 검사, 빌드·기동과 DB·조회 API·화면 검증을 수행합니다. 기동 후 재검증은 `./scripts/verify-env.ps1`로 실행합니다.
 
 ---
 
@@ -52,13 +50,13 @@ docker compose up -d --build
 |---|---|---|
 | **Frontend UI** | [http://localhost:8080](http://localhost:8080) | 모바일 QR 주문, 캐셔/주방/서빙 화면 |
 | **Backend API** | [http://localhost:3000](http://localhost:3000) | Flask REST API 엔드포인트 |
-| **MySQL DB** | `localhost:3306` | DB: `capybara_order` / 계정: `order_user` (암호: `order_password`) |
+| **MySQL DB** | `localhost:3307` | DB: `capybara_order` / 계정: `order_user` (암호: `order_password`) |
 
 ---
 
 ## 4. 로컬 테스트 데이터 (Seed)
 
-MySQL 컨테이너 최초 실행 시 `scripts/mysql/`의 스크립트가 자동 적용됩니다.
+새 MySQL 데이터 볼륨의 최초 실행 시 `scripts/mysql/`의 스크립트가 자동 적용됩니다.
 - **매장 테이블**: 1 ~ 12번 테이블 및 QR 코드 등록
 - **메뉴**:
   - `어묵탕` (menu_id=4): 재고 10개 (A01 재고 버그 회귀 테스트용)
@@ -72,8 +70,8 @@ MySQL 컨테이너 최초 실행 시 `scripts/mysql/`의 스크립트가 자동 
 
 ```powershell
 # 컨테이너 중지
-docker compose down
+podman compose down
 
 # DB 데이터까지 완전히 초기화할 경우
-docker compose down -v
+podman compose down -v
 ```
