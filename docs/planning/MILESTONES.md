@@ -1,6 +1,6 @@
 # 개인 프로젝트 목표와 마일스톤
 
-계획 기준일 2026-11-25, 진척 평가일 2026-12-01. 개발자 1명과 Codex가 주문 시스템을 통해 트랜잭션 제어를 검증한다. 현재 증거와 미검증 항목은 진척 평가에 기록하며, 일정은 첫 실험 소요 시간을 바탕으로 산정한다.
+계획 기준일 2026-11-25, 진척 평가일 2026-12-02. 개발자 1명과 Codex가 주문 시스템을 통해 트랜잭션 제어를 검증한다. 현재 증거와 미검증 항목은 진척 평가에 기록하며, 일정은 첫 실험 소요 시간을 바탕으로 산정한다.
 
 ## 우선 목표
 
@@ -24,11 +24,11 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 
 ## 현재 진척 평가
 
-평가일 2026-12-01. 저장소 코드·설정·테스트 파일을 정적으로 대조하고 프로젝트 venv에서 테스트 3건을 실행하고 문법을 확인했다. 현재 위치는 MS1 진행 중이다. MS2와 MS4에 기존 구현 자산이 일부 있지만, 선행 단계와 해당 완료 조건의 검증이 남아 있다. 완료로 판정한 상위 마일스톤은 없다.
+평가일 2026-12-02. 저장소 코드·설정·테스트 파일을 정적으로 대조하고 프로젝트 venv에서 MySQL·SQLite 전체 테스트를 실행하고 환경 분리도 확인했다. 현재 위치는 MS1 진행 중이다. MS2와 MS4에 기존 구현 자산이 일부 있지만, 선행 단계와 해당 완료 조건의 검증이 남아 있다. 완료로 판정한 상위 마일스톤은 없다.
 
 | 단계 | 현재 상태 | 확인한 근거 | 완료까지 남은 사항 |
 | --- | --- | --- | --- |
-| MS1 | 일부 진행 | Compose·DDL·시드·실행 스크립트, SQLite 픽스처와 재고 테스트 3건 존재 | 독립 MySQL 테스트 DB, run_id/request_id 단계 로그와 실험 기록. MS1.1 기동·시드 검증 및 SQLite 결함 재현은 완료했다. |
+| MS1 | 일부 진행 | 개발·테스트 Compose 분리, SQLite/MySQL 픽스처와 재고 3건·환경 5건 검증 | run_id/request_id 단계 로그와 실험 기록. MS1.1·MS1.2 환경 구성과 SQLite/MySQL 기존 결함 재현은 완료했다. |
 | MS2 | 일부 구현·미검증 | 필수값·테이블·판매 가능 검사, 주문 저장/commit, 이미 취소된 주문 검사 존재 | 수량·재고 정책, 원자적 차감·복원, 중간 오류 rollback, 전체 변경 경로 및 경계값 회귀 검증 |
 | MS3 | 설계만 작성 | 외부 조회와 동시성 실험 계획 존재 | Alloy·Loki·Grafana 실행 구성, 동시성·멱등성·교착 제어와 실제 InnoDB 실험 |
 | MS4 | 일부 구현·미검증 | 주문 상태·Payment 모델, 단가/소계 저장, 고객 API와 SSE 연결 코드 존재 | 상태 전이·결제 이력·이름 스냅샷, 관리 권한, 운영 화면 서버 연동과 E2E 검증 |
@@ -41,8 +41,8 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 | ID | 확인 단위 | 상태 | 근거와 다음 조건 |
 | --- | --- | --- | --- |
 | MS1.1 | 로컬 환경 구성과 기동 검증 | 완료 (2026-12-01) | Podman 5.7.1 + Compose 제공자 5.0.0에서 새 볼륨으로 dev-up.ps1 통과. mysql:3306 연결, MySQL 8.0.46/REPEATABLE-READ, InnoDB 7개와 초기 시드 확인. 호스트 API·화면 HTTP 200. [환경 안내](../engineering/LOCAL_ENVIRONMENT.md)와 [검증기](../../scripts/verify-env.ps1)로 재현한다. |
-| MS1.2 | 격리된 테스트 환경 | 일부 진행 | [conftest.py](../../capybara_qr_order/tests/conftest.py)는 SQLite 메모리 DB를 사용한다. 독립 MySQL 테스트 DB와 실행 절차·격리수준 기록은 미확인이다. |
-| MS1.3 | 기존 결함 테스트 작성과 실행 | SQLite 재현 완료·MySQL 미검증 | [재고 테스트](../../capybara_qr_order/tests/test_a01_stock_defect.py) 3건과 픽스처의 Python 문법 검사 통과. 프로젝트 venv에서 2 failed, 1 passed를 확인했다. 주문 후 재고는 기대 3에 실제 5, 취소 후 기대 5에 실제 7이다. 재고 0 테스트는 is_available=False도 함께 설정해 재고 0/판매 가능 조합을 검증하지 않는다. |
+| MS1.2 | 격리된 테스트 환경 | 완료 (2026-12-02) | [테스트 Compose](../../compose.test.yml)의 별도 프로젝트·네트워크·볼륨·DB·계정·포트로 구성했다. MySQL 8.0.46/REPEATABLE-READ. [환경 검사](../../capybara_qr_order/tests/test_database_environment.py) 5건 통과, 실패 테스트 이후 정리·동시 세션 거부 확인. [실행 안내](../engineering/LOCAL_ENVIRONMENT.md)의 MS1.2 절 참조. |
+| MS1.3 | 기존 결함 테스트 작성과 실행 | SQLite·MySQL 기존 결함 재현 완료 | [재고 테스트](../../capybara_qr_order/tests/test_a01_stock_defect.py) 3건과 픽스처의 Python 문법 검사 통과. 기존 재고 3건은 SQLite·MySQL 모두 2 failed, 1 passed다. 환경 5건을 포함한 전체는 2 failed, 6 passed다. 주문 후 재고는 기대 3에 실제 5, 취소 후 기대 5에 실제 7이다. 재고 0 테스트는 is_available=False도 함께 설정해 재고 0/판매 가능 조합을 검증하지 않는다. |
 | MS1.4 | 요청별 단계 로그 | 미구현 | 앱·스크립트·Compose 검색에서 run_id/request_id 기반 구조화 계측을 확인하지 못했다. [관측 계획](../engineering/TRANSACTION_OBSERVABILITY.md)은 설계 문서다. |
 | MS1.5 | 실험 기준과 실행 증거 | 일부 문서화 | [프로젝트 컨텍스트](../engineering/PROJECT_CONTEXT.md)는 목적을 기록했으나 실행·테스트 명령, 검증 상태와 환경 정보는 대부분 템플릿이다. 정상/실패 요청의 API·DB 전후 상태·로그를 연결한 실행 기록이 필요하다. |
 
@@ -64,7 +64,7 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 | MS4.3 | 화면·API·SSE | 일부 연결·미검증 | [고객 API](../../mnu_pub_order_system/src/services/api.js), [고객 주문 화면](../../mnu_pub_order_system/src/pages/order/OrderPage.vue)에 호출·SSE 코드가 있다. [재고 스토어](../../mnu_pub_order_system/src/stores/inventoryStore.js)에는 로컬 샘플 상태가 남아 있다. 두 세션·재연결 결과 검증이 필요하다. |
 | MS4.4 | 관리 권한·이용회차 | 미구현 또는 범위 결정 대기 | 앱 초기화와 라우트에서 관리 인증·인가 적용을 확인하지 못했다. table_sessions 모델도 확인되지 않는다. 최소 관리 권한을 구현하고 이용회차를 시연에 포함할지 결정해야 한다. |
 
-### 이번 평가의 검증 범위와 다음 작업
+### 검증 이력과 다음 작업
 
 - PASS — Python compile()로 tests/__init__.py, conftest.py, test_a01_stock_defect.py 3개 문법 검사.
 - 기존 평가 정정 — 전역 Python의 pytest 설치 여부를 기준으로 실행 불가로 판단한 것은 venv 확인 누락이었다. 프로젝트 테스트는 capybara_qr_order/venv/Scripts/python.exe를 기준으로 실행한다.
@@ -72,7 +72,9 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 - PASS (2026-12-01 갱신) — Podman Compose로 로컬 환경을 기동하고 DB·시드·조회 API·화면을 검증했다. 실제 사용 런타임은 Podman이며, 독립 MySQL 트랜잭션 실험은 남아 있다.
 - 정적 확인 — 저장소 루트 .github/workflows가 없고, 검색 범위에서 migration 실행 파일·관측 서비스·경쟁 실험 구현을 확인하지 못했다.
 
-MS1.1은 완료했다. 다음 우선 작업은 MS1.2의 독립 MySQL 테스트 환경 확보다. 이어 MS1.4의 최소 로그 계측을 추가하고 MS1.5에 정상·실패 실험 증거를 남긴다. 이후 MS2의 원자성 구현을 진행한다.
+- PASS (2026-12-02 갱신) — ./scripts/test-mysql.ps1 환경 검사 5건 통과. MySQL·SQLite 전체는 각각 2 failed, 6 passed, 11 warnings. 기존 재고 결함 2건이 남아 있다. 전용 DB/계정/포트/볼륨/네트워크 분리와 동시 세션 차단 및 실행 후 테이블 0개를 확인했다.
+
+MS1.1·MS1.2는 완료했다. MS1.3의 기존 재고 결함은 SQLite·MySQL에서 재현했다. 다음은 MS1.4 최소 로그 계측과 MS1.5의 정상·실패 실험 증거 기록이다. 이후 MS2의 원자성 구현을 진행한다.
 
 ## 선택 확장
 

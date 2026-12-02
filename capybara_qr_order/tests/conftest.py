@@ -1,39 +1,21 @@
-"""
-pytest 공통 픽스처
-
-SQLite in-memory DB로 MySQL 없이 단위 테스트를 실행한다.
-
-구현 노트:
-    create_app()이 config.py를 통해 MySQL URI를 읽는다.
-    SQLAlchemy는 init_app() 시점에 URI를 확정하므로,
-    환경변수를 'sqlite:///:memory:'로 주입한 뒤 create_app()을 호출해야 한다.
-
-    DB_PORT 등 변수가 없으면 config.py의 URI 조립 식에서 'None' 문자열이 들어가
-    SQLAlchemy URL 파싱 오류(ValueError: invalid literal for int())가 발생한다.
-    따라서 아래에서 DATABASE_URL 전체를 직접 설정하는 방식을 사용한다.
-"""
+"""Shared fixtures. SQLite is the default; --mysql selects the test container."""
 
 import os
-import pytest
+import sys
+from pathlib import Path
 
-# ──────────────────────────────────────────────────────────────
-# create_app() 호출 전에 SQLALCHEMY_DATABASE_URI를 확정한다.
-# config.py가 os.getenv로 URI를 조립하므로 환경변수 주입이 필요하다.
-# ──────────────────────────────────────────────────────────────
+import pytest
+from sqlalchemy import text
+from sqlalchemy.engine import URL
+
+# Config is imported before create_app(), so avoid inheriting development values.
 os.environ["DB_USER"] = "test"
 os.environ["DB_PASS"] = "test"
 os.environ["DB_HOST"] = "localhost"
 os.environ["DB_PORT"] = "3306"
 os.environ["DB_NAME"] = "testdb"
 os.environ["SECRET_KEY"] = "test-secret"
-
-# Flask-SQLAlchemy는 SQLALCHEMY_DATABASE_URI를 직접 오버라이드하면
-# 위 환경변수보다 이 값이 우선한다.
-# create_app()이 Config.SQLALCHEMY_DATABASE_URI를 사용하므로,
-# Config 클래스 속성도 직접 패치한다.
-import sys
-# config 모듈 임포트 전에 패치를 적용하기 위해 경로를 추가한다.
-sys.path.insert(0, str(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import config as _config_module
 _config_module.Config.SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
@@ -42,42 +24,74 @@ from app import create_app
 from app.models import db as _db, Category, Menu, StoreTable
 
 
-# ──────────────────────────────────────────
-# 앱 픽스처 (세션 범위)
-# ──────────────────────────────────────────
+def pytest_addoption(parser):
+    parser.addoption(
+        "--mysql",
+        action="store_true",
+        help="Use only the dedicated Podman MySQL test database on port 13307.",
+    )
+
+
 @pytest.fixture(scope="session")
-def app():
-    """테스트 전용 Flask 앱 인스턴스."""
+def app(request):
+    use_mysql = request.config.getoption("--mysql")
+    _config_module.Config.SQLALCHEMY_DATABASE_URI = (
+        URL.create(
+            "mysql+pymysql",
+            username="order_test",
+            password="local-test-password",
+            host="127.0.0.1",
+            port=13307,
+            database="capybara_order_test",
+        )
+        if use_mysql else "sqlite:///:memory:"
+    )
     application = create_app()
     application.config["TESTING"] = True
-    return application
+
+    with application.app_context():
+        # A separate connection holds the server lock even when tests commit.
+        lock_connection = None
+        try:
+            if use_mysql:
+                lock_connection = _db.engine.connect()
+                database, account = lock_connection.execute(
+                    text("SELECT DATABASE(), CURRENT_USER()")
+                ).one()
+                if database != "capybara_order_test" or account.split("@")[0] != "order_test":
+                    raise pytest.UsageError("Refusing a non-test database connection.")
+                acquired = lock_connection.scalar(
+                    text("SELECT GET_LOCK('capybara_pytest_session', 0)")
+                )
+                if acquired != 1:
+                    raise pytest.UsageError("Another pytest session owns the test database.")
+            yield application
+        finally:
+            _db.session.remove()
+            if lock_connection is not None:
+                # Closing this connection also releases its MySQL advisory lock.
+                lock_connection.close()
+            _db.engine.dispose()
 
 
-# ──────────────────────────────────────────
-# DB 픽스처 (함수 범위 — 테스트마다 초기화)
-# ──────────────────────────────────────────
 @pytest.fixture()
 def db(app):
-    """각 테스트 전에 테이블을 생성하고, 완료 후 제거한다."""
+    """Create fresh model tables and clean up even after an assertion fails."""
     with app.app_context():
-        _db.create_all()
-        yield _db
-        _db.session.remove()
         _db.drop_all()
+        _db.create_all()
+        try:
+            yield _db
+        finally:
+            _db.session.remove()
+            _db.drop_all()
 
 
-# ──────────────────────────────────────────
-# Flask 테스트 클라이언트
-# ──────────────────────────────────────────
 @pytest.fixture()
 def client(app, db):
-    """HTTP 요청을 보낼 수 있는 테스트 클라이언트."""
     return app.test_client()
 
 
-# ──────────────────────────────────────────
-# 공통 시드 데이터 픽스처
-# ──────────────────────────────────────────
 @pytest.fixture()
 def seed_data(app, db):
     """

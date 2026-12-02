@@ -128,3 +128,11 @@ Podman 5.7.1과 podman compose의 외부 제공자 Docker Compose 5.0.0을 사�
 - 독립 MySQL 테스트 DB, 주문 생성·취소 재현과 화이트박스 단계 로그는 후속 마일스톤에서 수행한다.
 
 환경 변수와 초기화·종료 절차는 [로컬 환경 안내](LOCAL_ENVIRONMENT.md)를 따른다. 검증에 사용한 로컬 컨테이너와 데이터 볼륨은 실행 상태로 두었다.
+
+## 12. MS1.2 테스트 DB 실행 검증 (2026-12-02)
+
+Podman의 capybara-test 프로젝트로 별도 MySQL 8.0.46 컨테이너·네트워크·볼륨을 구성했다. 전용 DB는 capybara_order_test, 전용 계정은 order_test, 호스트 포트는 127.0.0.1:13307이며 격리수준은 REPEATABLE-READ다. 개발 DB 환경변수를 테스트에 재사용하지 않는다.
+
+./scripts/test-mysql.ps1로 환경 검사 5건을 통과했다. 프로젝트 venv에서 pytest --mysql로 전체 실행한 결과는 2 failed, 6 passed, 11 warnings다. 기본 SQLite 전체 결과도 동일하며 실패 2건은 기존 재고 결함을 재현한다. 동시 pytest 세션 거부와 종료 후 잔여 테이블 0개를 확인했다.
+
+[로컬 환경 안내](LOCAL_ENVIRONMENT.md)의 MS1.2 절에 실행·종료·테이블 수명과 검증 범위를 기록했다. 테스트 컨테이너는 실행 중이며 개발 컨테이너는 기존 중지 상태다.
