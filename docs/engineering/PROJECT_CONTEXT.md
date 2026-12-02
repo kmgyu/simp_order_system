@@ -136,3 +136,9 @@ Podman의 capybara-test 프로젝트로 별도 MySQL 8.0.46 컨테이너·네트
 ./scripts/test-mysql.ps1로 환경 검사 5건을 통과했다. 프로젝트 venv에서 pytest --mysql로 전체 실행한 결과는 2 failed, 6 passed, 11 warnings다. 기본 SQLite 전체 결과도 동일하며 실패 2건은 기존 재고 결함을 재현한다. 동시 pytest 세션 거부와 종료 후 잔여 테이블 0개를 확인했다.
 
 [로컬 환경 안내](LOCAL_ENVIRONMENT.md)의 MS1.2 절에 실행·종료·테이블 수명과 검증 범위를 기록했다. 테스트 컨테이너는 실행 중이며 개발 컨테이너는 기존 중지 상태다.
+
+## 13. MS1.3 재현 결과 (2026-12-02)
+
+재고 0/판매 가능 조합을 추가하고 요청 후 세션 정리·DB 상태 조회를 보완했다. 재현 테스트는 SQLite·MySQL 각각 3 failed, 1 passed, 10 warnings이며 환경 검사 포함 전체는 각각 3 failed, 6 passed, 10 warnings다. 실패는 미차감, 취소 후 재고 증가, 재고 0 주문 허용 결함을 재현한다.
+
+명령·기대값·실제 DB 상태·관측 범위는 [재현 기록](../issues/stock-defect-reproduction.md)에 있다. MS1.3은 재현 단계 완료이며 MS1.4의 로그와 MS2의 결함 수정이 남아 있다.

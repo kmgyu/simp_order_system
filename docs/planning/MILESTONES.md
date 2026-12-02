@@ -28,13 +28,13 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 
 | 단계 | 현재 상태 | 확인한 근거 | 완료까지 남은 사항 |
 | --- | --- | --- | --- |
-| MS1 | 일부 진행 | 개발·테스트 Compose 분리, SQLite/MySQL 픽스처와 재고 3건·환경 5건 검증 | run_id/request_id 단계 로그와 실험 기록. MS1.1·MS1.2 환경 구성과 SQLite/MySQL 기존 결함 재현은 완료했다. |
+| MS1 | 일부 진행 | 개발·테스트 Compose 분리, SQLite/MySQL 픽스처와 재고 4건·환경 5건 검증 | run_id/request_id 단계 로그와 실험 기록. MS1.1·MS1.2 환경 구성과 SQLite/MySQL 기존 결함 재현은 완료했다. |
 | MS2 | 일부 구현·미검증 | 필수값·테이블·판매 가능 검사, 주문 저장/commit, 이미 취소된 주문 검사 존재 | 수량·재고 정책, 원자적 차감·복원, 중간 오류 rollback, 전체 변경 경로 및 경계값 회귀 검증 |
 | MS3 | 설계만 작성 | 외부 조회와 동시성 실험 계획 존재 | Alloy·Loki·Grafana 실행 구성, 동시성·멱등성·교착 제어와 실제 InnoDB 실험 |
 | MS4 | 일부 구현·미검증 | 주문 상태·Payment 모델, 단가/소계 저장, 고객 API와 SSE 연결 코드 존재 | 상태 전이·결제 이력·이름 스냅샷, 관리 권한, 운영 화면 서버 연동과 E2E 검증 |
 | MS5 | 실행 증거 미확인 | 테스트 계획과 DB 변경·복구 계획 존재 | CI, 실제 migration·복원, 경쟁 실험 반복·측정·최종 결과 보고 |
 
-기존 코드의 기능 존재와 완료 조건 충족을 구분한다. 프로젝트 venv의 실제 실행에서 재고 결함 2건을 재현했다. 두 테스트의 assertion 실패를 결함 수정 완료로 계산하지 않는다. 소요 시간과 작업량을 측정하지 않았으므로 전체 진행률을 백분율로 환산하지 않는다.
+기존 코드의 기능 존재와 완료 조건 충족을 구분한다. 프로젝트 venv의 실제 실행에서 재고 결함 3건을 재현했다. 실패한 assertion은 결함 재현 증거이며 수정 완료는 이후 통과 결과로 판단한다. 소요 시간과 작업량을 측정하지 않았으므로 전체 진행률을 백분율로 환산하지 않는다.
 
 ### MS1 서브 마일스톤
 
@@ -42,7 +42,7 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 | --- | --- | --- | --- |
 | MS1.1 | 로컬 환경 구성과 기동 검증 | 완료 (2026-12-01) | Podman 5.7.1 + Compose 제공자 5.0.0에서 새 볼륨으로 dev-up.ps1 통과. mysql:3306 연결, MySQL 8.0.46/REPEATABLE-READ, InnoDB 7개와 초기 시드 확인. 호스트 API·화면 HTTP 200. [환경 안내](../engineering/LOCAL_ENVIRONMENT.md)와 [검증기](../../scripts/verify-env.ps1)로 재현한다. |
 | MS1.2 | 격리된 테스트 환경 | 완료 (2026-12-02) | [테스트 Compose](../../compose.test.yml)의 별도 프로젝트·네트워크·볼륨·DB·계정·포트로 구성했다. MySQL 8.0.46/REPEATABLE-READ. [환경 검사](../../capybara_qr_order/tests/test_database_environment.py) 5건 통과, 실패 테스트 이후 정리·동시 세션 거부 확인. [실행 안내](../engineering/LOCAL_ENVIRONMENT.md)의 MS1.2 절 참조. |
-| MS1.3 | 기존 결함 테스트 작성과 실행 | SQLite·MySQL 기존 결함 재현 완료 | [재고 테스트](../../capybara_qr_order/tests/test_a01_stock_defect.py) 3건과 픽스처의 Python 문법 검사 통과. 기존 재고 3건은 SQLite·MySQL 모두 2 failed, 1 passed다. 환경 5건을 포함한 전체는 2 failed, 6 passed다. 주문 후 재고는 기대 3에 실제 5, 취소 후 기대 5에 실제 7이다. 재고 0 테스트는 is_available=False도 함께 설정해 재고 0/판매 가능 조합을 검증하지 않는다. |
+| MS1.3 | 기존 결함 테스트 작성과 실행 | 완료 (2026-12-02, 결함 재현 단계) | [재고 테스트](../../capybara_qr_order/tests/test_a01_stock_defect.py) 4건으로 API 응답과 주문·상세·재고·상태·점유를 확인했다. SQLite·MySQL 각각 3 failed, 1 passed. 전체는 각각 3 failed, 6 passed. 재고 0/판매 가능 경계값 결함을 추가로 재현했다. [재현 기록](../issues/stock-defect-reproduction.md)에 명령·기대값·실제 DB 상태·관측 한계를 기록했다. 결함 수정은 MS2에 남아 있다. |
 | MS1.4 | 요청별 단계 로그 | 미구현 | 앱·스크립트·Compose 검색에서 run_id/request_id 기반 구조화 계측을 확인하지 못했다. [관측 계획](../engineering/TRANSACTION_OBSERVABILITY.md)은 설계 문서다. |
 | MS1.5 | 실험 기준과 실행 증거 | 일부 문서화 | [프로젝트 컨텍스트](../engineering/PROJECT_CONTEXT.md)는 목적을 기록했으나 실행·테스트 명령, 검증 상태와 환경 정보는 대부분 템플릿이다. 정상/실패 요청의 API·DB 전후 상태·로그를 연결한 실행 기록이 필요하다. |
 
@@ -53,7 +53,7 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 | MS2.1 | 입력·재고 검증 | 일부 구현 | [submit_order](../../capybara_qr_order/app/routes/order.py)는 필수값·테이블·판매 가능을 검사한다. 수량은 int 변환만 하며 양수·재고 초과·잘못된 입력 구조의 포괄 검증이 남아 있다. |
 | MS2.2 | 주문 원자성과 오류 복구 | 일부 기반 코드·미검증 | 주문·상세 저장과 commit은 존재한다. 재고 차감 및 실패 경로의 명시적 rollback·복구 테스트는 확인되지 않는다. 요청 종료 시 세션 정리만으로 원자성 검증 완료를 판정할 수 없다. |
 | MS2.3 | 취소 보정과 중복 방지 | 일부 구현·결함 잔존 | [cancel_order](../../capybara_qr_order/app/routes/cashier.py)는 취소 상태를 검사하고 수량을 증가시킨다. 고객 주문 시 차감이 없고 NULL 재고에 대한 덧셈 보호도 없다. 동시 취소의 단일 보정은 검증되지 않았다. |
-| MS2.4 | 전체 변경 경로와 회귀 범위 | 일부 준비 | 재고 테스트 3건은 있다. 수동 주문·수정까지 포함한 정책 적용, 두 번째 항목 오류 주입, 무제한 재고와 경계값 테스트는 확인되지 않는다. 기존 [재고 정책 ADR](docs/adr/0002-stock-reservation-policy.md)을 현재 구현·검증 결과로 확정해야 한다. |
+| MS2.4 | 전체 변경 경로와 회귀 범위 | 일부 준비 | 재고 재현 테스트 4건은 있다. 수동 주문·수정까지 포함한 정책 적용, 두 번째 항목 오류 주입, 무제한 재고와 경계값 테스트는 확인되지 않는다. 기존 [재고 정책 ADR](docs/adr/0002-stock-reservation-policy.md)을 현재 구현·검증 결과로 확정해야 한다. |
 
 ### MS4 서브 마일스톤
 
@@ -74,7 +74,9 @@ MS3은 요청별 단계 로그를 시간순으로 보는 것과 실제 DB 락 �
 
 - PASS (2026-12-02 갱신) — ./scripts/test-mysql.ps1 환경 검사 5건 통과. MySQL·SQLite 전체는 각각 2 failed, 6 passed, 11 warnings. 기존 재고 결함 2건이 남아 있다. 전용 DB/계정/포트/볼륨/네트워크 분리와 동시 세션 차단 및 실행 후 테이블 0개를 확인했다.
 
-MS1.1·MS1.2는 완료했다. MS1.3의 기존 재고 결함은 SQLite·MySQL에서 재현했다. 다음은 MS1.4 최소 로그 계측과 MS1.5의 정상·실패 실험 증거 기록이다. 이후 MS2의 원자성 구현을 진행한다.
+- 갱신 (2026-12-02, MS1.3) — 재고 0/판매 가능 조합을 추가해 SQLite·MySQL 재현 테스트는 각각 3 failed, 1 passed이며 환경 검사 포함 전체는 3 failed, 6 passed, 10 warnings다. [재현 기록](../issues/stock-defect-reproduction.md)에 기대·실제 결과를 남겼다.
+
+MS1.1·MS1.2는 완료했다. MS1.3도 재고 0/판매 가능 경계값과 DB 상태 검증·재현 기록을 보완해 완료했다. 다음은 MS1.4 최소 로그 계측과 MS1.5의 정상·실패 실험 증거 기록이다. 이후 MS2의 원자성 구현을 진행한다.
 
 ## 선택 확장
 

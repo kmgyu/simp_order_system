@@ -16,3 +16,5 @@
 트랜잭션 단계 로그와 외부 조회 도구의 구성은 [화이트박스 관측 계획](engineering/TRANSACTION_OBSERVABILITY.md)을 따른다.
 
 Podman 실행·환경 변수·MS1.1 검증 절차는 [로컬 환경 안내](engineering/LOCAL_ENVIRONMENT.md)에 있다.
+
+MS1.3의 재고 결함 3건과 대조 사례는 [재고 결함 재현 기록](issues/stock-defect-reproduction.md)에 있다.
